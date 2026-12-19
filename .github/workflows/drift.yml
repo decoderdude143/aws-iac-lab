@@ -1,0 +1,57 @@
+# Daily drift detection: did anyone change the environment outside the pipeline
+# (for example by clicking in the AWS console)?
+# Uses the READ-ONLY plan role. Exit code 2 from "terraform plan -detailed-exitcode"
+# means reality no longer matches the code, so the job fails and GitHub emails you.
+
+name: drift-check
+
+on:
+  schedule:
+    - cron: "0 21 * * *" # 21:00 UTC = 8:00 am Melbourne (daylight saving time)
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  TF_VERSION: "1.10.5"
+  AWS_REGION: ap-southeast-2
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: gh-${{ github.repository_owner }}-run-${{ github.run_id }}
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - run: terraform init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+
+      - name: Detect drift
+        run: |
+          set +e
+          terraform plan -input=false -no-color -lock=false -detailed-exitcode > drift.txt
+          code=$?
+          set -e
+          cat drift.txt
+          if [ "$code" -eq 2 ]; then
+            echo "## Drift detected" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^\s+[~+-]|will be|must be' drift.txt >> "$GITHUB_STEP_SUMMARY" || true
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          exit "$code"

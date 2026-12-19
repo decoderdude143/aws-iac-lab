@@ -1,0 +1,6 @@
+# Changes to the pipeline, the policies or the bootstrap need YOUR review.
+# Replace YOUR_GITHUB_USERNAME, then turn on "Require review from Code Owners"
+# in the branch protection rule for main.
+/.github/   @YOUR_GITHUB_USERNAME
+/policies/  @YOUR_GITHUB_USERNAME
+/bootstrap/ @YOUR_GITHUB_USERNAME

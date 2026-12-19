@@ -1,0 +1,14 @@
+# Terraform working files and state: never commit these
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+plan.json
+plan.txt
+crash.log
+.terraform.tfstate.lock.info
+
+# Local secrets
+*.auto.tfvars
+.env

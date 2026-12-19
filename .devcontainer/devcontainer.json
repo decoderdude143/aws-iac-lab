@@ -1,0 +1,18 @@
+{
+  // GitHub Codespaces environment for the lab: a throwaway cloud machine
+  // with every tool pre-installed. Nothing is installed on your own computer.
+  // IMPORTANT: never put AWS credentials in this codespace. The scanners need
+  // no cloud access, and all deployments happen through the pipeline.
+  "name": "aws-iac-lab",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/terraform:1": { "version": "1.10.5" },
+    "ghcr.io/devcontainers/features/python:1": {}
+  },
+  "postCreateCommand": "bash .devcontainer/install-tools.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": ["hashicorp.terraform", "tsandall.opa"]
+    }
+  }
+}
