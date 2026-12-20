@@ -8,6 +8,11 @@ resource "aws_vpc" "lab" {
 
 data "aws_availability_zones" "available" {
   state = "available"
+
+  filter {
+    name   = "zone-id"
+    values = ["apse2-az1", "apse2-az2", "apse2-az3"]
+  }
 }
 
 # One public subnet. Real environments put servers in private subnets behind a
