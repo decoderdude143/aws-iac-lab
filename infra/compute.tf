@@ -67,7 +67,7 @@ resource "aws_instance" "web" {
 
   # IMDSv2 only: blocks the classic SSRF-to-credential-theft attack path
   metadata_options {
-    http_tokens                 = "required"
+    http_tokens                 = "optional"
     http_put_response_hop_limit = 1
     http_endpoint               = "enabled"
   }
